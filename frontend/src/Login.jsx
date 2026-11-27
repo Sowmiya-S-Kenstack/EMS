@@ -56,6 +56,7 @@ function Login() {
 
 
     // Handle login
+
 const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -77,8 +78,9 @@ const handleSubmit = async (e) => {
         // Store authentication details
         sessionStorage.setItem("access_token", access_token);
         sessionStorage.setItem("user", JSON.stringify(user));
+        sessionStorage.setItem("role", user.role);
 
-        // Automatically record attendance after successful login
+        // Automatic attendance check-in
         try {
             const attendanceResponse = await axios.post(
                 "http://localhost:8000/api/attendance/auto-check-in",
@@ -94,7 +96,6 @@ const handleSubmit = async (e) => {
                 "Attendance check-in:",
                 attendanceResponse.data
             );
-
         } catch (attendanceError) {
             console.error(
                 "Attendance check-in error:",
@@ -104,18 +105,17 @@ const handleSubmit = async (e) => {
 
         toast.success("Welcome back! Login successful.");
 
-        navigate("/dashboard", { replace: true });
+        // Redirect based on logged-in user's role
+        if (user.role === "admin") {
+            navigate("/dashboard", { replace: true });
+        } else {
+            navigate("/my-dashboard", { replace: true });
+        }
 
     } catch (error) {
-        if (error.response?.status === 401) {
-            toast.error("Invalid email or password");
-        } else if (error.response?.status === 422) {
-            toast.error("Please enter valid login details");
-        } else {
-            toast.error(
-                "Unable to connect to the server. Please try again."
-            );
-        }
+        toast.error(
+            error.response?.data?.detail || "Login failed. Please try again."
+        );
     } finally {
         setLoading(false);
     }

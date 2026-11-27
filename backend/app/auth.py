@@ -1,6 +1,11 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    status
+)
+
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -11,7 +16,7 @@ from .security import (
     password_hash,
     verify_password,
     create_access_token,
-    get_current_user_id
+    get_current_user
 )
 
 router = APIRouter(
@@ -19,15 +24,13 @@ router = APIRouter(
     tags=["Authentication"]
 )
 
-bearer_scheme = HTTPBearer()
-
-
 # MODULE 1: USER REGISTRATION
 @router.post("/register", status_code=201)
 def register_user(
     user_data: UserRegister,
     db: Session = Depends(get_db)
 ):
+
     existing_user = db.query(User).filter(
         User.email == user_data.email
     ).first()
@@ -38,13 +41,16 @@ def register_user(
             detail="This email address is already registered"
         )
 
-    hashed_password = password_hash.hash(user_data.password)
+    hashed_password = password_hash.hash(
+        user_data.password
+    )
 
     new_user = User(
         full_name=user_data.full_name,
         email=user_data.email,
         mobile_number=user_data.mobile_number,
-        password_hash=hashed_password
+        password_hash=hashed_password,
+        role="user"
     )
 
     try:
@@ -54,6 +60,7 @@ def register_user(
 
     except IntegrityError:
         db.rollback()
+
         raise HTTPException(
             status_code=409,
             detail="This email address is already registered"
@@ -66,10 +73,10 @@ def register_user(
             "user_id": new_user.user_id,
             "full_name": new_user.full_name,
             "email": new_user.email,
-            "mobile_number": new_user.mobile_number
+            "mobile_number": new_user.mobile_number,
+            "role": new_user.role
         }
     }
-
 
 # MODULE 2: USER LOGIN
 @router.post("/login")
@@ -77,6 +84,7 @@ def login_user(
     user_data: UserLogin,
     db: Session = Depends(get_db)
 ):
+
     user = db.query(User).filter(
         User.email == user_data.email
     ).first()
@@ -90,7 +98,15 @@ def login_user(
             detail="Invalid email or password"
         )
 
-    access_token = create_access_token(user.user_id)
+    if user.employment_status != "Active":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is inactive"
+        )
+
+    access_token = create_access_token(
+        user.user_id
+    )
 
     return {
         "success": True,
@@ -100,31 +116,22 @@ def login_user(
         "user": {
             "user_id": user.user_id,
             "full_name": user.full_name,
-            "email": user.email
+            "email": user.email,
+            "role": user.role
         }
     }
 
-
-# MODULE 2: PROTECTED USER DETAILS
+# MODULE 3: GET LOGGED-IN USER DETAILS
 @router.get("/me")
 def get_logged_in_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    db: Session = Depends(get_db)
+    current_user: User = Depends(get_current_user)
 ):
-    user_id = get_current_user_id(credentials.credentials)
-
-    user = db.query(User).filter(
-        User.user_id == user_id
-    ).first()
-
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account not found"
-        )
 
     return {
-        "user_id": user.user_id,
-        "full_name": user.full_name,
-        "email": user.email
+        "user_id": current_user.user_id,
+        "full_name": current_user.full_name,
+        "email": current_user.email,
+        "mobile_number": current_user.mobile_number,
+        "employment_status": current_user.employment_status,
+        "role": current_user.role
     }

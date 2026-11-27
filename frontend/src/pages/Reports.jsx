@@ -529,6 +529,20 @@ const clearFilters = () => {
                         <span>Attendance</span>
                     </button>
 
+                    {/* LEAVE REQUESTS */}
+<button
+    className={`nav-item ${
+        location.pathname === "/leave-requests" ? "active" : ""
+    }`}
+    onClick={() => {
+        navigate("/leave-requests");
+        setSidebarOpen(false);
+    }}
+>
+    <CalendarDays size={19} />
+    <span>Leave Requests</span>
+</button>
+
                     <button
                         className="nav-item"
                         onClick={() =>

@@ -3,6 +3,7 @@ import re
 
 from pydantic import (
     BaseModel,
+    ConfigDict,
     EmailStr,
     Field,
     field_validator,
@@ -107,6 +108,18 @@ class UserLogin(BaseModel):
     @classmethod
     def normalize_email(cls, value):
         return str(value).strip().lower()
+
+
+class UserResponse(BaseModel):
+
+    model_config = ConfigDict(from_attributes=True)
+
+    user_id: int
+    full_name: str
+    email: EmailStr
+    mobile_number: str
+    employment_status: str
+    role: str
 
 
 from datetime import date

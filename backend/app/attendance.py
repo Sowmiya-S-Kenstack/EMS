@@ -12,11 +12,6 @@ from fastapi import (
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
-from fastapi.security import (
-    HTTPBearer,
-    HTTPAuthorizationCredentials
-)
-
 from .database import get_db
 from .models import User, Employee
 
@@ -28,7 +23,7 @@ from .attendance_schemas import (
     AttendanceResponse
 )
 
-from .security import get_current_user_id
+from .security import get_current_user, get_admin_user
 
 
 from datetime import datetime, date, time
@@ -42,32 +37,6 @@ router = APIRouter(
 
 OFFICE_START_TIME = time(9, 30)
 
-bearer_scheme = HTTPBearer()
-
-
-# AUTHENTICATION
-def get_authenticated_user(
-    credentials: HTTPAuthorizationCredentials = Depends(
-        bearer_scheme
-    ),
-    db: Session = Depends(get_db)
-):
-    user_id = get_current_user_id(
-        credentials.credentials
-    )
-
-    user = db.query(User).filter(
-        User.user_id == user_id
-    ).first()
-
-    if not user:
-        raise HTTPException(
-            status_code=401,
-            detail="User account not found"
-        )
-
-    return user
-
 
 # GET ATTENDANCE RECORDS
 @router.get("/")
@@ -78,7 +47,7 @@ def get_attendance(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
 
     query = (
@@ -153,7 +122,7 @@ def get_attendance(
 def mark_attendance(
     data: AttendanceCreate,
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
 
     employee = db.query(Employee).filter(
@@ -202,7 +171,7 @@ def update_attendance(
     attendance_id: int,
     data: AttendanceUpdate,
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
 
     attendance = db.query(Attendance).filter(
@@ -239,7 +208,7 @@ def update_attendance(
 def check_in(
     attendance_id: int,
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
     attendance = db.query(Attendance).filter(
         Attendance.attendance_id == attendance_id
@@ -294,7 +263,7 @@ def check_in(
 def check_out(
     attendance_id: int,
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
 
     attendance = db.query(Attendance).filter(
@@ -336,7 +305,7 @@ def check_out(
 def delete_attendance(
     attendance_id: int,
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_admin_user)
 ):
 
     attendance = db.query(Attendance).filter(
@@ -379,7 +348,7 @@ def is_holiday(db: Session, attendance_date: date) -> bool:
 @router.post("/auto-check-in")
 def auto_check_in(
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_current_user)
 ):
     today = date.today()
     now = datetime.now()
@@ -441,7 +410,7 @@ def auto_check_in(
 @router.post("/check-out")
 def auto_check_out(
     db: Session = Depends(get_db),
-    current_user=Depends(get_authenticated_user)
+    current_user=Depends(get_current_user)
 ):
     today = date.today()
     now = datetime.now()

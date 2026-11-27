@@ -1,0 +1,127 @@
+
+.user-sidebar {
+    width: 250px;
+    min-width: 250px;
+    min-height: 100vh;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.user-sidebar-logo {
+    padding: 25px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.user-sidebar-logo h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    color: #e60000;
+}
+
+.user-sidebar-logo p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.user-sidebar-section {
+    padding: 22px 14px;
+    flex: 1;
+}
+
+.user-sidebar-heading {
+    display: block;
+    margin: 0 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    letter-spacing: 1px;
+}
+
+.user-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.user-sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px 14px;
+    border-radius: 8px;
+
+    text-decoration: none;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+
+    transition: 0.2s ease;
+}
+
+.user-sidebar-link:hover {
+    background: #fff1f1;
+    color: #e60000;
+}
+
+.user-sidebar-link.active {
+    background: #e60000;
+    color: #ffffff;
+}
+
+.user-sidebar-footer {
+    padding: 18px;
+    border-top: 1px solid #e5e7eb;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.user-sidebar-footer p {
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .user-sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+}
+
+/* USER SIDEBAR LOGOUT BUTTON */
+.user-sidebar-logout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 100%;
+    padding: 12px 16px;
+    margin-top: 15px;
+
+    background: #fff;
+    color: #dc2626;
+
+    border: 1px solid #fee2e2;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.user-sidebar-logout:hover {
+    background: #dc2626;
+    color: #fff;
+    border-color: #dc2626;
+}
+
+.user-sidebar-logout svg {
+    flex-shrink: 0;
+}

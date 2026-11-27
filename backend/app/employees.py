@@ -9,11 +9,6 @@ from fastapi import (
     status
 )
 
-from fastapi.security import (
-    HTTPBearer,
-    HTTPAuthorizationCredentials
-)
-
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
 from sqlalchemy.exc import IntegrityError
@@ -26,36 +21,16 @@ from .schemas import (
     EmployeeResponse,
     EmployeePageResponse
 )
-from .security import get_current_user_id
 
+from .security import (
+    get_current_user,
+    get_admin_user
+)
 
 router = APIRouter(
     prefix="/api/employees",
     tags=["Employee Management"]
 )
-
-bearer_scheme = HTTPBearer()
-
-
-# JWT AUTHENTICATION
-def get_authenticated_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    db: Session = Depends(get_db)
-):
-    user_id = get_current_user_id(credentials.credentials)
-
-    user = db.query(User).filter(
-        User.user_id == user_id
-    ).first()
-
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="User account not found. Please login again."
-        )
-
-    return user
-
 
 # CREATE EMPLOYEE
 @router.post(
@@ -66,7 +41,7 @@ def get_authenticated_user(
 def create_employee(
     employee_data: EmployeeCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_admin_user)
 ):
     existing_employee = db.query(Employee).filter(
         func.lower(Employee.email) == str(employee_data.email).lower()
@@ -96,7 +71,6 @@ def create_employee(
 
     return new_employee
 
-
 # READ EMPLOYEES - SEARCH, FILTER AND PAGINATION
 @router.get(
     "/",
@@ -109,10 +83,12 @@ def get_employees(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=5, ge=1, le=100),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_admin_user)
 ):
+    # IMPORTANT: Initialize the query first
+    # Exclude employees who have been soft-deleted
     query = db.query(Employee).filter(
-        Employee.is_deleted == False
+        Employee.is_deleted.is_(False)
     )
 
     # Search by employee name or email
@@ -128,30 +104,20 @@ def get_employees(
 
     # Department filter
     if department:
-        if department not in ["Development", "AI", "HR"]:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid department"
-            )
-
         query = query.filter(
             Employee.department == department
         )
 
     # Status filter
     if employee_status:
-        if employee_status not in ["Active", "Inactive"]:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid employee status"
-            )
-
         query = query.filter(
             Employee.status == employee_status
         )
 
+    # Get total employee count
     total = query.count()
 
+    # Apply pagination
     employees = (
         query
         .order_by(Employee.employee_id.desc())
@@ -169,29 +135,6 @@ def get_employees(
     }
 
 
-# READ ONE EMPLOYEE
-@router.get(
-    "/{employee_id}",
-    response_model=EmployeeResponse
-)
-def get_employee(
-    employee_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
-):
-    employee = db.query(Employee).filter(
-        Employee.employee_id == employee_id
-    ).first()
-
-    if not employee:
-        raise HTTPException(
-            status_code=404,
-            detail="Employee not found"
-        )
-
-    return employee
-
-
 # UPDATE EMPLOYEE
 @router.put(
     "/{employee_id}",
@@ -201,7 +144,7 @@ def update_employee(
     employee_id: int,
     employee_data: EmployeeUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_admin_user)
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id
@@ -249,7 +192,7 @@ def update_employee(
 def deactivate_employee(
     employee_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_admin_user)
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id
@@ -274,7 +217,7 @@ def deactivate_employee(
 def delete_employee(
     employee_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_admin_user)
 ):
     employee = db.query(Employee).filter(
         Employee.employee_id == employee_id

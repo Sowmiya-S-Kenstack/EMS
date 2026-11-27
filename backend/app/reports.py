@@ -16,7 +16,7 @@ from openpyxl.utils import get_column_letter
 from .database import get_db
 from .models import Employee, User
 from .attendance_models import Attendance
-from .employees import get_authenticated_user
+from .security import get_current_user
 
 from datetime import date
 from calendar import monthrange
@@ -193,7 +193,7 @@ def employee_report(
     search: Optional[str] = Query(None),
 
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     if (
@@ -250,7 +250,7 @@ def download_employee_report(
     search: Optional[str] = Query(None),
 
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     if (
@@ -362,7 +362,7 @@ def attendance_report(
     start_date: Optional[date] = Query(None),
     end_date: Optional[date] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     if start_date and end_date and start_date > end_date:
@@ -406,7 +406,7 @@ def download_attendance_report(
     start_date: Optional[date] = Query(None),
     end_date: Optional[date] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     if start_date and end_date and start_date > end_date:
@@ -564,7 +564,7 @@ def monthly_attendance_report(
         description="Month in YYYY-MM format"
     ),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     data = get_monthly_attendance_data(
@@ -589,7 +589,7 @@ def download_monthly_attendance_report(
         description="Month in YYYY-MM format"
     ),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
 
     data = get_monthly_attendance_data(
@@ -684,7 +684,7 @@ def get_department_employee_data(
 def department_wise_report(
     department: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     data = get_department_employee_data(db, department)
 
@@ -698,7 +698,7 @@ def department_wise_report(
 def download_department_wise_report(
     department: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     data = get_department_employee_data(db, department)
 
@@ -798,7 +798,7 @@ def late_attendance_report(
     start_date: Optional[date] = Query(None),
     end_date: Optional[date] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     if start_date and end_date and start_date > end_date:
         raise HTTPException(
@@ -821,7 +821,7 @@ def download_late_attendance_report(
     start_date: Optional[date] = Query(None),
     end_date: Optional[date] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     if start_date and end_date and start_date > end_date:
         raise HTTPException(
@@ -941,7 +941,7 @@ def absence_leave_report(
     end_date: Optional[date] = Query(None),
     status: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     if start_date and end_date and start_date > end_date:
         raise HTTPException(
@@ -965,7 +965,7 @@ def download_absence_leave_report(
     end_date: Optional[date] = Query(None),
     status: Optional[str] = Query(None),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_authenticated_user)
+    current_user: User = Depends(get_current_user)
 ):
     if start_date and end_date and start_date > end_date:
         raise HTTPException(

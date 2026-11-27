@@ -56,6 +56,13 @@ class User(Base):
         server_default="Active"
     )
 
+    role = Column(
+    String(20),
+    nullable=False,
+    default="user",
+    server_default="user"
+)
+
 
 class Employee(Base):
     __tablename__ = "employees"

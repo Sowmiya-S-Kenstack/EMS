@@ -16,14 +16,31 @@ from .reports import router as reports_router
 from .attendance_scheduler import mark_daily_attendance
 from apscheduler.schedulers.background import BackgroundScheduler
 
+from .user_pages import router as user_pages_router
+
+from fastapi.middleware.cors import CORSMiddleware
+
+from .leave import router as leave_router
+from . import leave_models
 # Create database tables
 Base.metadata.create_all(bind=engine)
-
 
 app = FastAPI(
     title="Employee Management System",
     description="User Registration Module",
     version="1.0.0"
+)
+
+# Allow React frontend to communicate with FastAPI backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 scheduler = BackgroundScheduler()
@@ -67,6 +84,8 @@ app.include_router(dashboard_router)
 app.include_router(employee_router)
 app.include_router(attendance_router)
 app.include_router(reports_router)
+app.include_router(user_pages_router)
+app.include_router(leave_router)
 
 @app.get("/")
 def home():

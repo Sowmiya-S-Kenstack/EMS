@@ -93,41 +93,64 @@ function Employees() {
         Authorization: `Bearer ${token}`
     };
 
-    // FETCH EMPLOYEES
-    const fetchEmployees = async () => {
+    
+
+const fetchEmployees = async () => {
+    setLoading(true);
+
+    try {
+        const token = sessionStorage.getItem("access_token");
+
         if (!token) {
             toast.error("Please login again.");
+            navigate("/login");
             return;
         }
 
-        setLoading(true);
-
-        try {
-            const response = await axios.get(API_URL, {
-                headers,
+        const response = await axios.get(
+            "http://localhost:8000/api/employees/",
+            {
                 params: {
-                    search,
+                    search: search,
                     department: department || undefined,
                     status: employeeStatus || undefined,
-                    page,
-                    limit
+                    page: page,
+                    limit: limit
+                },
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
-            });
+            }
+        );
 
-            setEmployees(response.data.items);
-            setTotal(response.data.total);
-            setTotalPages(response.data.total_pages);
+        setEmployees(response.data.items || []);
+        setTotal(response.data.total || 0);
+        setTotalPages(response.data.total_pages || 0);
 
-        } catch (error) {
+    } catch (error) {
+        console.error(
+            "Employee loading error:",
+            error.response?.data || error
+        );
+
+        if (error.response?.status === 401) {
+            toast.error("Session expired. Please login again.");
+            sessionStorage.clear();
+            navigate("/login");
+        } else if (error.response?.status === 403) {
+            toast.error("You do not have permission to view employees.");
+        } else {
             toast.error(
                 error.response?.data?.detail ||
-                "Unable to load employees"
+                "Unable to load employees."
             );
-
-        } finally {
-            setLoading(false);
         }
-    };
+
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -438,6 +461,20 @@ const closeDeleteDialog = () => {
         <CalendarDays size={19} />
         <span>Attendance</span>
     </button>
+
+    {/* LEAVE REQUESTS */}
+<button
+    className={`nav-item ${
+        location.pathname === "/leave-requests" ? "active" : ""
+    }`}
+    onClick={() => {
+        navigate("/leave-requests");
+        setSidebarOpen(false);
+    }}
+>
+    <CalendarDays size={19} />
+    <span>Leave Requests</span>
+</button>
 
                 <button
                     className="nav-item"

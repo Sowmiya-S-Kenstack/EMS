@@ -1,0 +1,274 @@
+
+.leave-page {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.leave-page-header {
+    margin-bottom: 24px;
+}
+
+.leave-page-header h2 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 28px;
+}
+
+.leave-page-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.leave-form-card,
+.leave-history-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.leave-form-card h3,
+.leave-history-card h3 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 19px;
+}
+
+.leave-card-description,
+.leave-history-heading p {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.leave-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.leave-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.leave-form-grid input,
+.leave-form-grid select,
+.leave-form-grid textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+    outline: none;
+}
+
+.leave-form-grid input:focus,
+.leave-form-grid select:focus,
+.leave-form-grid textarea:focus {
+    border-color: #e60000;
+    box-shadow: 0 0 0 3px rgba(230, 0, 0, 0.08);
+}
+
+.leave-reason-field {
+    grid-column: 1 / -1;
+}
+
+.leave-form-grid textarea {
+    resize: vertical;
+}
+
+.leave-submit-button {
+    margin-top: 22px;
+    padding: 12px 20px;
+    background: #e60000;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.leave-submit-button:hover {
+    background: #c90000;
+}
+
+.leave-submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.leave-history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.leave-history-heading p {
+    margin-bottom: 0;
+}
+
+.leave-refresh-button {
+    padding: 9px 15px;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.leave-refresh-button:hover {
+    background: #f1f5f9;
+}
+
+.leave-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.leave-status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.leave-status-approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.leave-status-rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.leave-status-cancelled {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.leave-cancel-button {
+    padding: 7px 12px;
+    background: #fff1f2;
+    color: #be123c;
+    border: 1px solid #fecdd3;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.leave-cancel-button:hover {
+    background: #ffe4e6;
+}
+
+.leave-empty-message {
+    padding: 20px;
+    color: #64748b;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .leave-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .leave-reason-field {
+        grid-column: auto;
+    }
+
+    .leave-form-card,
+    .leave-history-card {
+        padding: 16px;
+    }
+
+    .leave-history-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+
+.admin-leave-filter {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.admin-leave-filter label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.admin-leave-filter select {
+    min-width: 180px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+}
+
+.admin-leave-filter button {
+    padding: 11px 18px;
+    background: #e60000;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.admin-leave-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-approve-button,
+.admin-reject-button {
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-approve-button {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.admin-reject-button {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.admin-approve-button:hover {
+    background: #bbf7d0;
+}
+
+.admin-reject-button:hover {
+    background: #fecaca;
+}
